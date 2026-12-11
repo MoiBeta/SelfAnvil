@@ -18,6 +18,10 @@ class Task {
   /// [startDate] is the day of the period being shown.
   DateTime? habitStartDate;
 
+  /// Its week, month or year ended without it being completed: it can no
+  /// longer be completed.
+  bool expired;
+
   Task({
     required this.id,
     required this.userId,
@@ -31,6 +35,7 @@ class Task {
     this.subtasks = const [],
     this.reminderDate,
     this.habitStartDate,
+    this.expired = false,
   });
 
   Task copyWith({
@@ -46,6 +51,7 @@ class Task {
     DateTime? reminderDate,
     int? priority,
     DateTime? habitStartDate,
+    bool? expired,
   }) {
     return Task(
       id: id ?? this.id,
@@ -60,6 +66,7 @@ class Task {
       reminderDate: reminderDate ?? this.reminderDate,
       priority: priority ?? this.priority,
       habitStartDate: habitStartDate ?? this.habitStartDate,
+      expired: expired ?? this.expired,
     );
   }
 }

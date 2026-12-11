@@ -302,6 +302,50 @@ void main() {
       expect(cardColor(tester), ForgePalette.steel);
     });
   });
+
+  group('TaskListTile - Expired period', () {
+    Task expiredTask() => testTask.copyWith(
+          taskFrequency: TaskFrequency.weekly,
+          expired: true,
+        );
+
+    testWidgets('has a red outline and says it is no longer available',
+        (tester) async {
+      await tester.pumpWidget(buildTestWidget(expiredTask()));
+      await tester.pumpAndSettle();
+
+      final card = tester.widget<Card>(find.byType(Card));
+      final shape = card.shape as RoundedRectangleBorder;
+      final error = AppTheme.lightTheme.colorScheme.error;
+      expect(shape.side.color, error);
+      expect(find.text('Ya no disponible'), findsOneWidget);
+      expect(find.byIcon(Icons.event_busy), findsOneWidget);
+      expect(find.byIcon(Icons.check_box_outline_blank), findsNothing);
+    });
+
+    testWidgets('cannot be completed', (tester) async {
+      final task = expiredTask();
+      final notifier = _TogglingHomeNotifier(task);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          selectedDateProvider.overrideWithValue(DateTime(2024, 1, 15)),
+          homeProvider.overrideWith(() => notifier),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Scaffold(body: TaskListTile(task: task)),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Complete unit tests'));
+      await tester.tap(find.byIcon(Icons.event_busy));
+      await tester.pumpAndSettle();
+
+      expect(notifier.toggles, 0);
+      expect(find.byIcon(Icons.check_box), findsNothing);
+    });
+  });
 }
 
 class _RecordingHomeNotifier extends HomeNotifier {

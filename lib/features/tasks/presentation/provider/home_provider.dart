@@ -300,6 +300,8 @@ class HomeNotifier extends _$HomeNotifier {
     required Task task,
     required DateTime date,
   }) {
+    // Its period is over: the backend refuses to complete it.
+    if (task.expired) return;
     final sync = _toggleSyncs.putIfAbsent(
       (task.id, date),
       () => _ToggleSync(confirmed: task.completed),
@@ -373,6 +375,7 @@ class HomeNotifier extends _$HomeNotifier {
       {required Task task,
       required Subtask subtask,
       required DateTime date}) async {
+    if (task.expired) return;
     // 1. Optimistic update: toggle the subtask immediately in UI
     final tasks = List<Task>.from(state.value ?? []);
     final taskIndex = tasks.indexWhere((t) => t.id == task.id);
