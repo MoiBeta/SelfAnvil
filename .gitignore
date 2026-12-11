@@ -299,3 +299,7 @@ app.*.map.json
 /android/app/.cxx/RelWithDebInfo/2o1051k6/armeabi-v7a/CMakeFiles/TargetDirectories.txt
 /android/app/.cxx/RelWithDebInfo/2o1051k6/x86/CMakeFiles/TargetDirectories.txt
 /android/app/.cxx/RelWithDebInfo/2o1051k6/x86_64/CMakeFiles/TargetDirectories.txt
+
+# Demo recordings
+/*.mp4
+/*.gif
