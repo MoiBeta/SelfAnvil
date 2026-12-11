@@ -83,7 +83,11 @@ class _TaskListTileState extends ConsumerState<TaskListTile> {
     return Semantics(
       label: [
         task.title,
-        task.completed ? 'completada' : 'pendiente',
+        task.expired
+            ? 'ya no disponible'
+            : task.completed
+                ? 'completada'
+                : 'pendiente',
         if (subtasks.isNotEmpty)
           '$completedSubtasks de ${subtasks.length} subtareas',
       ].join(', '),
@@ -116,12 +120,22 @@ class _TaskListTileState extends ConsumerState<TaskListTile> {
     final completedSubtasks = subtasks.where((s) => s.completed).length;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    // Its period ended undone: shown in red, and it can no longer be completed.
+    final expired = task.expired;
 
     return Card(
-      color: look.cardColor,
-      elevation: 1,
+      color: expired
+          ? Color.alphaBlend(
+              colorScheme.errorContainer.withValues(alpha: 0.35),
+              colorScheme.surface,
+            )
+          : look.cardColor,
+      elevation: expired ? 0 : 1,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
+        side: expired
+            ? BorderSide(color: colorScheme.error, width: 1.5)
+            : BorderSide.none,
       ),
       child: Column(
         children: [
@@ -129,7 +143,9 @@ class _TaskListTileState extends ConsumerState<TaskListTile> {
             borderRadius: BorderRadius.circular(12),
             onTap: hasSubtasks
                 ? () => setState(() => _expanded = !_expanded)
-                : _toggleTaskCompletion,
+                : expired
+                    ? null
+                    : _toggleTaskCompletion,
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: Spacing.cardInternalHorizontal,
@@ -141,52 +157,68 @@ class _TaskListTileState extends ConsumerState<TaskListTile> {
                   SizedBox(
                     width: 48,
                     height: 48,
-                    child: hasSubtasks
-                        // Completed through its subtasks: progress instead of
-                        // a checkbox that would do nothing.
-                        ? Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              SizedBox(
-                                width: 40,
-                                height: 40,
-                                child: CircularProgressIndicator(
-                                  value: completedSubtasks / subtasks.length,
-                                  strokeWidth: 3,
-                                  backgroundColor:
-                                      colorScheme.surfaceContainerHighest,
+                    child: expired
+                        ? Icon(Icons.event_busy, color: colorScheme.error)
+                        : hasSubtasks
+                            // Completed through its subtasks: progress instead of
+                            // a checkbox that would do nothing.
+                            ? Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  SizedBox(
+                                    width: 40,
+                                    height: 40,
+                                    child: CircularProgressIndicator(
+                                      value:
+                                          completedSubtasks / subtasks.length,
+                                      strokeWidth: 3,
+                                      backgroundColor:
+                                          colorScheme.surfaceContainerHighest,
+                                    ),
+                                  ),
+                                  Text(
+                                    '$completedSubtasks/${subtasks.length}',
+                                    style: textTheme.labelSmall,
+                                  ),
+                                ],
+                              )
+                            : InkResponse(
+                                onTap: _toggleTaskCompletion,
+                                child: Icon(
+                                  completed
+                                      ? Icons.check_box
+                                      : Icons.check_box_outline_blank,
+                                  color: completed ? colorScheme.primary : null,
                                 ),
                               ),
-                              Text(
-                                '$completedSubtasks/${subtasks.length}',
-                                style: textTheme.labelSmall,
-                              ),
-                            ],
-                          )
-                        : InkResponse(
-                            onTap: _toggleTaskCompletion,
-                            child: Icon(
-                              completed
-                                  ? Icons.check_box
-                                  : Icons.check_box_outline_blank,
-                              color: completed ? colorScheme.primary : null,
-                            ),
-                          ),
                   ),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: AnimatedDefaultTextStyle(
-                        duration: const Duration(milliseconds: 200),
-                        style: textTheme.titleMedium!.copyWith(
-                          decoration:
-                              completed ? TextDecoration.lineThrough : null,
-                        ),
-                        child: Text(
-                          task.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AnimatedDefaultTextStyle(
+                            duration: const Duration(milliseconds: 200),
+                            style: textTheme.titleMedium!.copyWith(
+                              decoration:
+                                  completed ? TextDecoration.lineThrough : null,
+                              color: expired ? colorScheme.error : null,
+                            ),
+                            child: Text(
+                              task.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          if (expired)
+                            Text(
+                              'Ya no disponible',
+                              style: textTheme.labelSmall
+                                  ?.copyWith(color: colorScheme.error),
+                            ),
+                        ],
                       ),
                     ),
                   ),
@@ -250,6 +282,7 @@ class _TaskListTileState extends ConsumerState<TaskListTile> {
                   return Semantics(
                     checked: subtask.completed,
                     child: ListTile(
+                      enabled: !expired,
                       onTap: () => _toggleSubtaskCompletion(subtask),
                       dense: true,
                       contentPadding: EdgeInsets.zero,

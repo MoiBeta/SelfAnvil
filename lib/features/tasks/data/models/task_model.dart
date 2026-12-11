@@ -19,6 +19,9 @@ class TaskModel {
   /// Local day the habit starts.
   DateTime? habitStartDate;
 
+  /// Its period ended without it being completed.
+  bool expired;
+
   TaskModel({
     required this.id,
     required this.userId,
@@ -31,6 +34,7 @@ class TaskModel {
     this.subtasks,
     this.reminderDate,
     this.habitStartDate,
+    this.expired = false,
   });
 
   Task toEntity() => Task(
@@ -45,6 +49,7 @@ class TaskModel {
         priority: priority,
         reminderDate: reminderDate,
         habitStartDate: habitStartDate,
+        expired: expired,
       );
 
   factory TaskModel.fromJson(Map<String, dynamic> json) => TaskModel(
@@ -61,6 +66,7 @@ class TaskModel {
         priority: parsePriority(json['priority']),
         reminderDate: parseReminder(json['reminder']),
         habitStartDate: parseDay(json['habitStartDate']),
+        expired: json['expired'] == true,
       );
 
   /// The backend stores days as UTC midnight; keep the calendar day as a
