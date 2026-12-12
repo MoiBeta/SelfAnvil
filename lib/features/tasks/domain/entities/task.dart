@@ -22,6 +22,10 @@ class Task {
   /// longer be completed.
   bool expired;
 
+  /// Weekly, monthly or yearly task shown every day of its period until it is
+  /// completed, instead of only on its day.
+  bool showUntilCompleted;
+
   Task({
     required this.id,
     required this.userId,
@@ -36,6 +40,7 @@ class Task {
     this.reminderDate,
     this.habitStartDate,
     this.expired = false,
+    this.showUntilCompleted = false,
   });
 
   Task copyWith({
@@ -52,6 +57,7 @@ class Task {
     int? priority,
     DateTime? habitStartDate,
     bool? expired,
+    bool? showUntilCompleted,
   }) {
     return Task(
       id: id ?? this.id,
@@ -67,6 +73,7 @@ class Task {
       priority: priority ?? this.priority,
       habitStartDate: habitStartDate ?? this.habitStartDate,
       expired: expired ?? this.expired,
+      showUntilCompleted: showUntilCompleted ?? this.showUntilCompleted,
     );
   }
 }

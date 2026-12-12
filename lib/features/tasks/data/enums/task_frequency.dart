@@ -12,4 +12,8 @@ enum TaskFrequency {
 
   /// Frequencies the backend can schedule.
   static const supported = [once, daily, weekly, monthly, yearly];
+
+  /// Repeats once per week, month or year: such a task is shown either only
+  /// on its day or every day of the period until it is completed.
+  bool get hasPeriod => this == weekly || this == monthly || this == yearly;
 }

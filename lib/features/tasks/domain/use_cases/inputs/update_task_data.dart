@@ -24,6 +24,10 @@ class UpdateTaskData {
   /// Day being viewed; the response reflects the completion state of that day.
   DateTime? date;
 
+  /// Shown every day of its period until completed. Null keeps the current
+  /// value.
+  bool? showUntilCompleted;
+
   UpdateTaskData({
     required this.taskId,
     required this.title,
@@ -37,6 +41,7 @@ class UpdateTaskData {
     this.timezone,
     this.newStartDate,
     this.date,
+    this.showUntilCompleted,
   });
 
   toJson() {
@@ -45,6 +50,8 @@ class UpdateTaskData {
       // Omitted fields keep their current value on the backend.
       if (description != null) 'description': description,
       'frequency': frequency.name.toUpperCase(),
+      if (showUntilCompleted != null)
+        'showUntilCompleted': frequency.hasPeriod && showUntilCompleted!,
       if (newStartDate != null)
         'date': DateFormat('yyyy-MM-dd').format(newStartDate!),
       if (priority != null) 'priority': priority,
