@@ -13,6 +13,10 @@ class NewTaskData {
   /// IANA time zone of the device, sent with the reminder.
   String? timezone;
 
+  /// Shown every day of its period until completed; only for frequencies
+  /// with a period.
+  bool showUntilCompleted;
+
   NewTaskData({
     required this.title,
     required this.startDate,
@@ -22,6 +26,7 @@ class NewTaskData {
     this.subTasks,
     this.reminderDate,
     this.timezone,
+    this.showUntilCompleted = false,
   });
 
   Map<String, dynamic> toJson() {
@@ -30,6 +35,7 @@ class NewTaskData {
       'description': description,
       'date': DateFormat('yyyy-MM-dd').format(startDate),
       'frequency': frequency.name.toUpperCase(),
+      'showUntilCompleted': frequency.hasPeriod && showUntilCompleted,
       'priority': priority,
       'subTasks': subTasks
           ?.map((e) => {

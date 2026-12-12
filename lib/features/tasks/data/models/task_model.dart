@@ -22,6 +22,9 @@ class TaskModel {
   /// Its period ended without it being completed.
   bool expired;
 
+  /// Shown every day of its period until it is completed.
+  bool showUntilCompleted;
+
   TaskModel({
     required this.id,
     required this.userId,
@@ -35,6 +38,7 @@ class TaskModel {
     this.reminderDate,
     this.habitStartDate,
     this.expired = false,
+    this.showUntilCompleted = false,
   });
 
   Task toEntity() => Task(
@@ -50,6 +54,7 @@ class TaskModel {
         reminderDate: reminderDate,
         habitStartDate: habitStartDate,
         expired: expired,
+        showUntilCompleted: showUntilCompleted,
       );
 
   factory TaskModel.fromJson(Map<String, dynamic> json) => TaskModel(
@@ -67,6 +72,7 @@ class TaskModel {
         reminderDate: parseReminder(json['reminder']),
         habitStartDate: parseDay(json['habitStartDate']),
         expired: json['expired'] == true,
+        showUntilCompleted: json['showUntilCompleted'] == true,
       );
 
   /// The backend stores days as UTC midnight; keep the calendar day as a

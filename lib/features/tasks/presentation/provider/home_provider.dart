@@ -136,6 +136,7 @@ class HomeNotifier extends _$HomeNotifier {
     required TaskFrequency frequency,
     DateTime? reminderDate,
     List<String>? subtasks,
+    bool showUntilCompleted = false,
   }) async {
     state = const AsyncLoading();
     List<Task> tasks = List<Task>.from(state.value ?? []);
@@ -151,6 +152,7 @@ class HomeNotifier extends _$HomeNotifier {
           subTasks: subtasks,
           reminderDate: reminderDate,
           timezone: reminderDate != null ? await deviceTimezone() : null,
+          showUntilCompleted: showUntilCompleted,
         ),
       );
       // Only the backend knows whether its schedule includes the selected day.
@@ -173,6 +175,7 @@ class HomeNotifier extends _$HomeNotifier {
     bool removeReminder = false,
     DateTime? newStartDate,
     List<String>? subtasks,
+    bool? showUntilCompleted,
   }) async {
     final previous =
         state.value?.where((task) => task.id == taskId).firstOrNull;
@@ -191,11 +194,15 @@ class HomeNotifier extends _$HomeNotifier {
           timezone: reminderDate != null ? await deviceTimezone() : null,
           newStartDate: newStartDate,
           date: selectedDate,
+          showUntilCompleted: showUntilCompleted,
         ),
       );
-      // A new start day or frequency can move the task to other days: reload
-      // the list instead of patching it.
-      if (newStartDate != null || previous?.taskFrequency != frequency) {
+      // A new start day, frequency or way of showing it can move the task to
+      // other days: reload the list instead of patching it.
+      if (newStartDate != null ||
+          previous?.taskFrequency != frequency ||
+          (showUntilCompleted != null &&
+              previous?.showUntilCompleted != showUntilCompleted)) {
         await refreshTasks(ref.read(selectedDateProvider));
         return true;
       }

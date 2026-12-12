@@ -664,8 +664,7 @@ void main() {
       expect(byId('a').completed, isFalse);
     });
 
-    test('a tap during a request is shown at once and sent after it',
-        () async {
+    test('a tap during a request is shown at once and sent after it', () async {
       toggle('a');
       await Future<void>.delayed(_debounce);
       toggle('a');

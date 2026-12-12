@@ -4,6 +4,7 @@ import 'package:auto_admin_app/features/notifications/notification_providers.dar
 import 'package:auto_admin_app/features/tasks/data/enums/task_frequency.dart';
 import 'package:auto_admin_app/features/tasks/domain/entities/task.dart';
 import 'package:auto_admin_app/features/tasks/presentation/provider/home_provider.dart';
+import 'package:auto_admin_app/features/tasks/presentation/widgets/period_display_selector.dart';
 import 'package:auto_admin_app/global/theme/spacing.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,7 @@ class AddingTaskScreen extends HookConsumerWidget {
 
     // states locales
     final taskFrequency = useState<TaskFrequency>(TaskFrequency.daily);
+    final showUntilCompleted = useState(task?.showUntilCompleted ?? false);
     final selectedDate = useState<DateTime>(ref.read(selectedDateProvider));
     final selectedTime = useState<TimeOfDay?>(null);
     final startDateChanged = useState(false);
@@ -73,6 +75,8 @@ class AddingTaskScreen extends HookConsumerWidget {
         startDateChanged.value ||
         selectedTime.value != initialTime ||
         taskFrequency.value != (task?.taskFrequency ?? TaskFrequency.daily) ||
+        (taskFrequency.value.hasPeriod &&
+            showUntilCompleted.value != (task?.showUntilCompleted ?? false)) ||
         !listEquals(
           subtasks.value,
           [...?task?.subtasks?.map((s) => s.title)],
@@ -113,6 +117,7 @@ class AddingTaskScreen extends HookConsumerWidget {
               startDate: selectedDate.value,
               reminderDate: reminderDateTime,
               subtasks: subtasks.value,
+              showUntilCompleted: showUntilCompleted.value,
             );
         saved = created != null;
         final home = ref.read(homeProvider);
@@ -135,6 +140,7 @@ class AddingTaskScreen extends HookConsumerWidget {
                   task!.reminderDate != null && selectedTime.value == null,
               newStartDate: startDateChanged.value ? selectedDate.value : null,
               subtasks: subtasks.value,
+              showUntilCompleted: showUntilCompleted.value,
               taskId: task!.id,
             );
       }
@@ -297,6 +303,17 @@ class AddingTaskScreen extends HookConsumerWidget {
                           if (val != null) taskFrequency.value = val;
                         },
                       ),
+
+                      if (taskFrequency.value.hasPeriod) ...[
+                        const SizedBox(height: Spacing.formFieldSpacing),
+                        PeriodDisplaySelector(
+                          frequency: taskFrequency.value,
+                          startDate: selectedDate.value,
+                          showUntilCompleted: showUntilCompleted.value,
+                          onChanged: (value) =>
+                              showUntilCompleted.value = value,
+                        ),
+                      ],
 
                       const SizedBox(height: Spacing.lg),
 

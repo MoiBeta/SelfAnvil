@@ -139,6 +139,73 @@ void main() {
     });
   });
 
+  group('AddingTaskScreen - How a periodic task is shown', () {
+    Future<void> chooseFrequency(WidgetTester tester, String label) async {
+      await tester.tap(find.byType(DropdownMenu<TaskFrequency>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> save(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Agregar'));
+      await tester.tap(find.text('Agregar'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('is not asked for daily tasks', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Mostrar'), findsNothing);
+      expect(find.byType(SegmentedButton<bool>), findsNothing);
+    });
+
+    testWidgets('weekly tasks are shown only on their weekday by default',
+        (tester) async {
+      final home = _FakeHomeNotifier();
+      await tester.pumpWidget(buildRoutedWidget(home));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Rutina');
+      await chooseFrequency(tester, 'Semanalmente');
+
+      expect(find.textContaining('Solo los '), findsOneWidget);
+      expect(find.text('Toda la semana'), findsOneWidget);
+
+      await save(tester);
+      expect(home.createdFrequency, TaskFrequency.weekly);
+      expect(home.createdShowUntilCompleted, isFalse);
+    });
+
+    testWidgets('a task can be shown all month until it is completed',
+        (tester) async {
+      final home = _FakeHomeNotifier();
+      await tester.pumpWidget(buildRoutedWidget(home));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField).first, 'Pagar');
+      await chooseFrequency(tester, 'Mensualmente');
+
+      await tester.tap(find.text('Todo el mes'));
+      await tester.pumpAndSettle();
+      await save(tester);
+
+      expect(home.createdFrequency, TaskFrequency.monthly);
+      expect(home.createdShowUntilCompleted, isTrue);
+    });
+
+    testWidgets('the info button explains both options', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+      await chooseFrequency(tester, 'Semanalmente');
+
+      await tester.tap(find.byTooltip('¿Cuándo se muestra?'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Ideal para rutinas'), findsOneWidget);
+      expect(find.textContaining('queda marcada en rojo'), findsOneWidget);
+    });
+  });
+
   group('AddingTaskScreen - Widget Structure', () {
     testWidgets('uses DropdownMenu<TaskFrequency> instead of DropdownButton',
         (tester) async {
@@ -248,6 +315,8 @@ class _FakeHomeNotifier extends HomeNotifier {
   final bool saves;
   String? createdTitle;
   List<String>? createdSubtasks;
+  TaskFrequency? createdFrequency;
+  bool? createdShowUntilCompleted;
 
   _FakeHomeNotifier({this.saves = true});
 
@@ -263,9 +332,12 @@ class _FakeHomeNotifier extends HomeNotifier {
     required TaskFrequency frequency,
     DateTime? reminderDate,
     List<String>? subtasks,
+    bool showUntilCompleted = false,
   }) async {
     createdTitle = title;
     createdSubtasks = subtasks;
+    createdFrequency = frequency;
+    createdShowUntilCompleted = showUntilCompleted;
     return saves
         ? Task(
             id: 'new',
